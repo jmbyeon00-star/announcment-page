@@ -21,8 +21,14 @@ export async function getAnnouncements(params = {}) {
     // 파라미터가 있으면 추가
     if (params.status) queryParams.append('status', params.status);
     if (params.organization) queryParams.append('organization', params.organization);
-    if (params.limit) queryParams.append('limit', params.limit);
-    if (params.offset) queryParams.append('offset', params.offset);
+    
+    // limit을 page_size로 변환
+    if (params.limit) {
+      queryParams.append('page_size', params.limit);
+    }
+    
+    // offset은 사용하지 않고, page를 1로 고정 (전체 가져오기)
+    queryParams.append('page', '1');
 
     const url = `${API_BASE_URL}/api/announcements?${queryParams.toString()}`;
     
@@ -40,7 +46,7 @@ export async function getAnnouncements(params = {}) {
     }
 
     const data = await response.json();
-    return data;
+    return data.items || [];
   } catch (error) {
     console.error('공고 목록 조회 실패:', error);
     throw error;
